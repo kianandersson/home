@@ -3,9 +3,35 @@ name: Deploy
 on: [push]
 
 jobs:
+  deploy-cert-manager:
+    name: Deploy cert-manager
+    runs-on: ubuntu-latest
+    container:
+      image: gitea.anderssonfischer.com/kianandersson/runner:3
+    env:
+      CERT_MANAGER_MANIFEST: https://github.com/cert-manager/cert-manager/releases/download/v1.21.3/cert-manager.yaml
+    steps:
+      - name: Create kubeconfig
+        env:
+          KUBECONFIG: "${{ secrets.KUBECONFIG }}"
+        run: |
+          mkdir -p $HOME/.kube
+          echo "$KUBECONFIG" > $HOME/.kube/config
+
+      - name: Validate changes
+        run: |
+          kubectl diff --server-side --force-conflicts -f "$CERT_MANAGER_MANIFEST" || [ $? -eq 1 ]
+
+      - name: Deploy changes
+        run: |
+          kubectl apply --server-side --force-conflicts -f "$CERT_MANAGER_MANIFEST"
+          kubectl wait deployment --all -n cert-manager --for=condition=Available --timeout=180s
+
   deploy-infra:
     name: Deploy infra release
     runs-on: ubuntu-latest
+    needs:
+      - deploy-cert-manager
     container:
       image: gitea.anderssonfischer.com/kianandersson/runner:3
     steps:

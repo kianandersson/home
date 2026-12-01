@@ -49,7 +49,6 @@ TBD...
 ### Add Helm chart repositories
 
 ```sh
-helm repo add jetstack https://charts.jetstack.io
 helm repo add gitea-charts https://dl.gitea.com/charts
 ```
 
@@ -57,15 +56,6 @@ helm repo add gitea-charts https://dl.gitea.com/charts
 
 ```sh
 helm repo update
-```
-
-### Install Cert Manager
-
-```sh
-helm upgrade --install cert-manager jetstack/cert-manager \
-  --create-namespace \
-  --namespace cert-manager \
-  --set installCRDs=true
 ```
 
 ### Install Gitea
