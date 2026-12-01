@@ -30,6 +30,12 @@ data:
 
     frontend:
       port: 8080
+
+    groups:
+      '1':
+        friendly_name: Hue LCT001 c6d5
+      '2':
+        friendly_name: Hue LCT001 a84d
 ---
 apiVersion: apps/v1
 kind: Deployment
